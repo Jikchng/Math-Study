@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的数学公式库</title>
+    <link rel="stylesheet" href="https://registry.npmmirror.com/katex/0.16.8/files/dist/katex.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="top-bar">
+        <h1 id="pageTitle">学习</h1>
+        <span class="sub-text" id="topRightText">每日定额</span>
+    </div>
+
+    <!-- 页面 1：学习页 -->
+    <div id="page-study" class="page active">
+        <div class="stats-row">
+            <div class="stat-box"><div class="stat-num" id="statLearned">0</div><div class="stat-label">学完的公式</div></div>
+            <div class="stat-box"><div class="stat-num" id="statWrong">0</div><div class="stat-label">待复习错题</div></div>
+            <div class="stat-box"><div class="stat-num" id="statMastered">0</div><div class="stat-label">已掌握</div></div>
+        </div>
+        
+        <div class="progress-header"><span>总进度</span><span id="totalProgressText">0 / 0 题</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+
+        <div class="action-card">
+            <div class="toggle-switch">
+                <button id="btnReview" class="toggle-btn active">复习模式</button>
+                <button id="btnTest" class="toggle-btn">检测模式</button>
+            </div>
+
+            <!-- 复习列表 -->
+            <div id="reviewContent">
+                <div class="tag-scroll">
+                    <button class="tag active" data-cat="basic">基础公式</button>
+                    <button class="tag" data-cat="advanced">进阶拓展</button>
+                </div>
+                <div class="review-list" id="reviewList"></div>
+            </div>
+
+            <!-- 检测填空 -->
+            <div id="testContent" style="display: none;">
+                <div class="tag-scroll">
+                    <button class="tag active" data-cat="all">全部</button>
+                    <button class="tag" data-cat="函数">函数</button>
+                    <button class="tag" data-cat="三角">三角</button>
+                    <button class="tag" data-cat="数列">数列</button>
+                    <button class="tag" data-cat="进阶拓展">进阶</button>
+                </div>
+                <div class="card" style="padding: 30px 15px; display: flex; flex-direction: column; align-items: center;">
+                    <div class="formula" id="testFormula" style="margin-bottom: 25px;"></div>
+                    <input type="text" id="answerInput" placeholder="请填入横线处的答案..." autocomplete="off" style="width: 100%; box-sizing: border-box;">
+                    <p id="feedback" class="feedback-text" style="margin-top: 15px;"></p >
+                </div>
+                <div class="button-group">
+                    <button id="submitBtn" class="primary-btn green-btn">提交答案</button>
+                    <button id="testSkipBtn" class="primary-btn white-btn">跳过</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页面 2：错题本 -->
+    <div id="page-wrong" class="page">
+        <div class="button-group" style="margin-bottom: 15px;">
+            <button id="reviewWrongBtn" class="primary-btn green-btn">重温错题</button>
+            <button id="clearWrongBtn" class="primary-btn white-btn" style="background-color: #ef4444; color: white;">清空错题</button>
+        </div>
+        <div class="wrong-list" id="wrongListContainer"></div>
+    </div>
+
+<!-- 页面 3：我的（数据） -->
+<div id="page-data" class="page">
+    <div class="stats-row">
+        <div class="stat-box">
+            <div class="stat-num" id="myTodayCount">0</div>
+            <div class="stat-label">今日做题</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-num" id="myTotalCount">0</div>
+            <div class="stat-label">累计做题</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-num" id="myCorrectRate">0%</div>
+            <div class="stat-label">正确率</div>
+        </div>
+    </div>
+
+    <div class="action-card" style="text-align: center;">
+        <h3>连续打卡</h3>
+        <!-- 火焰图标和天数 -->
+        <div style="font-size: 50px; margin: 10px 0;">🔥</div>
+        <h2 id="streakDays" style="color: #f59e0b; margin: 0;">1 天</h2>
+        <p style="color: #94a3b8; font-size: 12px; margin-top: 10px;">坚持就是胜利，每天进步一点点！</p >
+    </div>
+</div>
+    <!-- 底部导航 -->
+    <div class="bottom-nav">
+        <div class="nav-item active" id="nav-study"><div class="icon">📖</div><div class="nav-text">学习</div></div>
+        <div class="nav-item" id="nav-wrong"><div class="icon">📋</div><div class="nav-text">错题本</div></div>
+        <div class="nav-item" id="nav-data"><div class="icon">👤</div><div class="nav-text">我的</div></div>
+    </div>
+
+    <!-- 复习弹窗 -->
+    <div id="reviewModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <p class="formula" id="modalFormula"></p >
+            <p class="desc" id="modalDesc" style="margin-top: 20px; font-size: 18px; color: #10b981;"></p >
+            <button class="primary-btn" id="closeModalBtn" style="margin-top: 30px; width: 100%;">关闭</button>
+        </div>
+    </div>
+
+    <!-- 错题弹窗 -->
+    <div id="wrongModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="formula" id="modalWrongFormula"></div>
+            <p class="desc" id="modalWrongDesc" style="margin-top: 20px; font-size: 18px; color: #10b981;"></p >
+            <button id="removeWrongBtn" class="primary-btn" style="margin-top: 20px; width: 100%; background-color: #ef4444; color: white;">移除此题</button>
+            <button id="closeWrongModalBtn" class="primary-btn" style="margin-top: 10px; width: 100%;">关闭</button>
+        </div>
+    </div>
+
+    <script defer src="https://registry.npmmirror.com/katex/0.16.8/files/dist/katex.min.js"></script>
+    <script defer src="https://registry.npmmirror.com/katex/0.16.8/files/dist/contrib/auto-render.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
